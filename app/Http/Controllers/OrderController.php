@@ -44,9 +44,14 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): View
     {
         $this->authorizeOwner($request, $order);
-        $order->load(['car', 'payments']);
+        $order->load(['car.latestLocation', 'payments']);
 
-        return view('frontend.orders.show', compact('order'));
+        // Pelanggan hanya melihat posisi mobil pada booking ongoing miliknya.
+        $lokasiMobil = $order->status === Order::STATUS_ONGOING
+            ? $order->car?->latestLocation
+            : null;
+
+        return view('frontend.orders.show', compact('order', 'lokasiMobil'));
     }
 
     public function cancel(Request $request, Order $order): RedirectResponse

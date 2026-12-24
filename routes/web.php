@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\CarController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\TrackingController;
+use App\Http\Controllers\DriverLocationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransCallbackController;
 use App\Http\Controllers\NotificationController;
@@ -46,6 +48,8 @@ Route::middleware('auth')->group(function () {
     Route::get('booking-saya/{order}/document/{type}', [OrderController::class, 'document'])
         ->whereIn('type', ['ktp', 'sim'])->name('orders.document');
 
+    Route::get('driver/lokasi', [DriverLocationController::class, 'index'])->name('driver.location');
+
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
 });
@@ -77,4 +81,9 @@ Route::middleware(['auth', 'is_admin'])
             ->whereIn('type', ['ktp', 'sim'])->name('orders.document');
         Route::get('payments/{payment}/proof', [AdminOrderController::class, 'proof'])
             ->name('payments.proof');
+
+        Route::get('tracking', [TrackingController::class, 'index'])->name('tracking.index');
+        Route::get('tracking/data', [TrackingController::class, 'data'])->name('tracking.data');
+        Route::post('tracking/cars/{car}/token', [TrackingController::class, 'regenerateToken'])
+            ->name('tracking.token');
     });

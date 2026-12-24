@@ -20,6 +20,25 @@
 <form method="POST" action="{{ route('orders.cancel', $order) }}" class="d-inline">@csrf<button class="btn btn-danger">Batalkan Booking</button></form>
 @endif
 </div></div>
+@if($order->status === 'ongoing')
+<div class="card mb-4"><div class="card-body">
+<h4>Posisi Mobil Anda</h4>
+@if($lokasiMobil)
+<p class="text-muted">{{ $lokasiMobil->isOnline() ? 'Online' : 'Offline' }} · {{ $lokasiMobil->speed ?? 0 }} km/jam · terakhir {{ $lokasiMobil->recorded_at->diffForHumans() }}</p>
+<div id="peta-mobil" style="height:320px"></div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const petaMobil = L.map('peta-mobil').setView([{{ $lokasiMobil->latitude }}, {{ $lokasiMobil->longitude }}], 15);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(petaMobil);
+L.marker([{{ $lokasiMobil->latitude }}, {{ $lokasiMobil->longitude }}]).addTo(petaMobil)
+    .bindPopup('{{ $order->car?->nama_mobil }}').openPopup();
+</script>
+@else
+<p class="text-muted mb-0">Posisi mobil belum tersedia. GPS tracker/HP driver belum mengirim data.</p>
+@endif
+</div></div>
+@endif
 <div class="card mb-4"><div class="card-body">
 <h4>Instruksi Pembayaran</h4>
 <p>Transfer ke {{ config('rental.bank_name') }} {{ config('rental.bank_account') ?: '(nomor rekening belum diatur admin)' }} a.n. {{ config('rental.bank_holder') ?: config('rental.name') }}, lalu unggah bukti di bawah. Atau bayar QRIS/Midtrans.</p>
