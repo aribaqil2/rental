@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Providers\RouteServiceProvider;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,9 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 class RedirectIfAuthenticated
 {
     /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * User yang sudah login tidak perlu membuka halaman login/register lagi.
+     * Admin diarahkan ke dashboard, user biasa ke halaman utama katalog.
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
@@ -21,7 +19,9 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                return redirect(Auth::guard($guard)->user()->is_admin
+                    ? route('admin.dashboard.index')
+                    : route('homepage'));
             }
         }
 

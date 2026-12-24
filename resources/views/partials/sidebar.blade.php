@@ -22,12 +22,12 @@
     <hr class="sidebar-divider">
 
     <li class="nav-item active">
-        <a class="nav-link" href="{{ route('cars.index') }}">
+        <a class="nav-link" href="{{ route('admin.cars.index') }}">
             <i class="fas fa-fw fa-car"></i>
             <span>Daftar Mobil</span></a>
     </li>
     <li class="nav-item active">
-        <a class="nav-link" href="{{ route('messages.index') }}">
+        <a class="nav-link" href="{{ route('admin.messages.index') }}">
             <i class="fas fa-envelope fa-fw"></i>
             <span>Detail pesan</span></a>
     </li>

@@ -2,22 +2,28 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Akun admin awal. Idempotent: menjalankan ulang tidak menggandakan akun
+     * dan tidak menimpa password yang sudah diganti pemiliknya.
+     *
+     * Login awal: admin@rental.test / password (segera ganti setelah login).
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'admin',
-            'email' => 'admin@example.com',
-            'password' => bcrypt (123),
-            'is_admin' => 1,
-        ]);
+        $admin = User::firstOrNew(['email' => 'admin@rental.test']);
+        $admin->name = 'Admin Rental';
+        $admin->is_admin = true;
+
+        if (! $admin->exists) {
+            $admin->password = Hash::make('password');
+        }
+
+        $admin->save();
     }
 }

@@ -9,19 +9,15 @@ use Symfony\Component\HttpFoundation\Response;
 class IsAdmin
 {
     /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * Hanya user login dengan is_admin = true yang boleh masuk area admin.
+     * Route admin juga memakai middleware auth, jadi tamu diarahkan ke login.
      */
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
-        if(!(auth()->user())){
-            return redirect('/');
+        if (! $request->user()?->is_admin) {
+            abort(403);
         }
-        
-        if(!auth()->user()->is_admin){
-            return abort(403);
-        }
+
         return $next($request);
     }
 }

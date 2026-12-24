@@ -1,57 +1,46 @@
 <?php
 
+use App\Http\Controllers\Admin\CarController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
-
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
+| Halaman publik katalog rental, autentikasi laravel/ui, dan area admin
+| yang hanya dapat diakses user login dengan is_admin = true.
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('homepage');
-Route::get('/detail/{car:slug}', [\App\Http\Controllers\HomeController::class, 'detail'])->name('detail');
-Route::get('contact', [\App\Http\Controllers\HomeController::class, 'contact'])->name('contact');
-Route::post('contact', [\App\Http\Controllers\HomeController::class, 'contactStore'])->name('contactStore');
-Route::get('about', [\App\Http\Controllers\HomeController::class, 'about'])->name('about');
-Route::get('blog', [\App\Http\Controllers\HomeController::class, 'blog'])->name('blog');
-
-
-Route::group(['middleware' => 'is_admin', 'prefix' => 'admin', 'as' => 'admin.'], function() {
-    
-});
-Route::get('admin/dashboard', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard.index');
-Route::resource('admin/cars', \App\Http\Controllers\Admin\CarController::class);
-Route::put('admin/cars/update-image/{id}',[\App\Http\Controllers\Admin\CarController::class, 'updateImage'])->name('admin.cars.updateImage');
-Route::get('messages', [\App\Http\Controllers\Admin\MessageController::class, 'index'])->name('messages.index');
-Route::get('messages/{car}', [\App\Http\Controllers\Admin\MessageController::class, 'destroy'])->name('messages.destroy');
-
-// Route::get('/login',[LoginController::class, 'index'])->middleware('guest');
-// // ->name('login')->middleware('guest');
-// Route::post('/login',[LoginController::class, 'login']);
-
-Route::get('/register',[RegisterController::class, 'index'])->name('register');
-Route::post('/register',[RegisterController::class, 'store']);
-
-Route::redirect('/register', '/login');
-Route::get('/login', [LoginController::class, 'index'])->name('login');
-Route::post('/login', [LoginController::class, 'authenticate']);
-
-
-
+Route::get('/', [HomeController::class, 'index'])->name('homepage');
+Route::get('/detail/{car:slug}', [HomeController::class, 'detail'])->name('detail');
+Route::get('contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('contact', [HomeController::class, 'contactStore'])->name('contact.store');
+Route::get('about', [HomeController::class, 'about'])->name('about');
+Route::get('blog', [HomeController::class, 'blog'])->name('blog');
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index'])->name('home');
+
+Route::middleware(['auth', 'is_admin'])
+    ->prefix('admin')
+    ->as('admin.')
+    ->group(function () {
+        Route::get('dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard.index');
+
+        Route::put('cars/{car}/update-image', [CarController::class, 'updateImage'])
+            ->name('cars.updateImage');
+        Route::resource('cars', CarController::class);
+
+        Route::get('messages', [MessageController::class, 'index'])
+            ->name('messages.index');
+        Route::delete('messages/{message}', [MessageController::class, 'destroy'])
+            ->name('messages.destroy');
+    });

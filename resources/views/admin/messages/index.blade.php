@@ -27,7 +27,7 @@
                             <td> {{ $message->subject }} </td>
                             <td> {{ $message->pesan }} </td>
                             <td>
-                                <form onclick="return confirm('anda yakin data ')" action="{{ route('messages.destroy', $message->id) }}" method="post">
+                                <form onclick="return confirm('anda yakin data ')" action="{{ route('admin.messages.destroy', $message->id) }}" method="post">
                                 @csrf
                                 @method('delete')
                                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>

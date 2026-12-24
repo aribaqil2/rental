@@ -9,5 +9,5 @@ class Message extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id', 'created_at', 'update_at'];
+    protected $guarded = ['id', 'created_at', 'updated_at'];
 }
