@@ -2,101 +2,98 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Car;
-use App\Models\Order;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Validator;
 use App\Http\Requests\Admin\CarStoreRequest;
 use App\Http\Requests\Admin\CarUpdateRequest;
+use App\Models\Car;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class CarController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        // Kode logika untuk mengambil dan menampilkan daftar mobil
         $cars = Car::latest()->get();
-        
+
         return view('admin.cars.index', compact('cars'));
     }
 
-    public function create()
+    public function create(): View
     {
-        // Kode logika untuk menambah data
         return view('admin.cars.create');
     }
 
-    public function show()
+    public function store(CarStoreRequest $request): RedirectResponse
     {
-        // Kode logika untuk menampilkan detail mobil berdasarkan ID
-    }
+        $data = $request->validated();
+        $data['gambar'] = $request->file('gambar')->store('img', 'public');
+        $data['slug'] = Car::slugUnik($data['nama_mobil']);
 
-    public function store(CarStoreRequest $request)
-    {
-        // Kode logika untuk menyimpan data mobil yang dikirimkan melalui form
-        if($request->validated()){
-            $gambar = $request->file('gambar')->store('img', 'public');
-            $slug = Str::slug($request->nama_mobil, '-');
-            Car::create($request->except('gambar') + ['gambar' => $gambar, 'slug' => $slug]);
-        }
+        Car::create($data);
 
-        return redirect()->route('cars.index')->with([
-            'message' => 'datasukses dibuat',
-            'alert-type' => 'success'
+        return redirect()->route('admin.cars.index')->with([
+            'message' => 'Data sukses dibuat',
+            'alert-type' => 'success',
         ]);
     }
 
-    public function edit(Car $car)
+    public function show(Car $car): RedirectResponse
     {
-        // Kode logika untuk memperbarui data mobil berdasarkan ID yang dikirimkan melalui form
+        return redirect()->route('admin.cars.edit', $car);
+    }
+
+    public function edit(Car $car): View
+    {
         return view('admin.cars.edit', compact('car'));
     }
 
-    public function update(CarUpdateRequest $request, Car $car)
+    public function update(CarUpdateRequest $request, Car $car): RedirectResponse
     {
-        // Kode logika untuk memperbarui data mobil berdasarkan ID yang dikirimkan melalui form
-        if ($request->validated()){
-            $slug = Str::slug($request->nama_mobil,'_');
-            $car->update($request->validated() + ['slug' => $slug]);
-        }
-        return redirect()->route('cars.index')->with([
-            'message' => 'data berhasil diedit',
-            'alert-type' => 'info'
-        ]);
+        $data = $request->validated();
+        unset($data['gambar']);
+        $data['slug'] = Car::slugUnik($data['nama_mobil'], $car->id);
 
+        $car->update($data);
+
+        return redirect()->route('admin.cars.index')->with([
+            'message' => 'Data berhasil diedit',
+            'alert-type' => 'info',
+        ]);
     }
 
-    public function destroy(Car $car)
+    public function destroy(Car $car): RedirectResponse
     {
-        // Kode logika untuk menghapus mobil berdasarkan ID
-        if($car->gambar){
-            unlink('storage/'. $car->gambar);
+        if ($car->gambar) {
+            Storage::disk('public')->delete($car->gambar);
         }
+
         $car->delete();
 
         return redirect()->back()->with([
-            'message' => 'data berhail dihapus',
-            'alert-type' => 'danger'
+            'message' => 'Data berhasil dihapus',
+            'alert-type' => 'danger',
         ]);
     }
 
-    public function updateImage(Request $request,$carId)
+    public function updateImage(Request $request, Car $car): RedirectResponse
     {
         $request->validate([
-            'gambar' => 'required|image'
+            'gambar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
-        $car = Car::findOrFail($carId);
-        if($request->gambar){
-            unlink('storage/'. $car->gambar);
-            $gambar = $request->file('gambar')->store('img','public');
 
-            $car->update(['gambar' => $gambar]);
+        if ($car->gambar) {
+            Storage::disk('public')->delete($car->gambar);
         }
 
+        $car->update([
+            'gambar' => $request->file('gambar')->store('img', 'public'),
+        ]);
+
         return redirect()->back()->with([
-            'message' => 'gambar berhasil diedit',
-            'alert-type' => 'info'
+            'message' => 'Gambar berhasil diedit',
+            'alert-type' => 'info',
         ]);
     }
 }
