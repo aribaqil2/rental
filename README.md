@@ -75,5 +75,42 @@ Notifikasi dalam aplikasi muncul untuk admin saat booking baru dan untuk pelangg
 
 ## Roadmap
 
-- **Fase 3 — tracking GPS:** posisi kendaraan dari GPS tracker atau HP driver dengan token per mobil, peta admin, riwayat perjalanan, status online/offline, dan mode simulasi demo.
 - **Fase 4 — operasional:** notifikasi WhatsApp/email, laporan pendapatan dan utilisasi, pengaturan perusahaan, dan panduan deployment.
+
+## Tracking GPS (Fase 3)
+
+Admin membuka menu **Tracking GPS** untuk melihat peta (Leaflet + OpenStreetMap, tanpa API key) posisi terakhir semua mobil, status online/offline (online bila data terakhir <= `RENTAL_GPS_ONLINE_MINUTES`, bawaan 5 menit), kecepatan, dan riwayat perjalanan hari ini dengan mengklik nama mobil. Peta diperbarui otomatis tiap 10 detik. Pelanggan hanya dapat melihat posisi mobil pada booking **ongoing** miliknya sendiri di detail booking; publik tidak bisa melihat posisi apa pun.
+
+### Token GPS per mobil
+
+Di halaman Tracking GPS, admin menekan **Buat Token GPS** pada mobil. Token polos hanya ditampilkan sekali dan di database hanya disimpan hash SHA-256-nya. Membuat token baru langsung menonaktifkan token lama. Perlakukan token seperti kata sandi mobil tersebut: jangan dibagikan ke publik, dan ganti bila bocor.
+
+### Menghubungkan GPS tracker asli
+
+Tracker (atau gateway-nya) mengirim HTTP POST JSON ke endpoint aplikasi. Contoh dengan curl:
+
+```bash
+curl -X POST https://domain-anda.example/api/gps/locations \
+  -H "Content-Type: application/json" \
+  -H "X-GPS-Token: TOKEN-DARI-ADMIN" \
+  -d '{"latitude": -7.718, "longitude": 109.015, "speed": 32, "heading": 90, "source": "gps_tracker"}'
+```
+
+Kolom: `latitude` (-90..90) dan `longitude` (-180..180) wajib; `speed` km/jam, `heading` derajat, `accuracy` meter, `recorded_at` waktu posisi (ISO 8601) opsional. Token salah dibalas `401`, data tidak valid `422`. Untuk mengirim banyak posisi sekaligus (mis. setelah tracker offline) gunakan `POST /api/gps/locations/batch` dengan `{"locations": [ {...}, {...} ]}` maksimal 100 posisi. Header `Authorization: Bearer TOKEN` juga diterima selain `X-GPS-Token`.
+
+Catatan jujur: GPS asli tetap butuh sumber lokasi, yaitu alat GPS tracker yang terpasang di mobil atau HP driver yang berbagi lokasi. Aplikasi ini menerima dan menampilkan datanya; tanpa alat/HP tersebut tidak ada posisi yang masuk.
+
+### HP driver
+
+Driver login lalu membuka `/driver/lokasi`, memasukkan token GPS mobil dari admin, dan menekan **Mulai Berbagi Lokasi**. Halaman memakai geolocation browser dan mengirim posisi berkala dengan `source: driver_phone`. Di produksi halaman ini **wajib HTTPS**, karena browser hanya mengizinkan geolocation pada koneksi aman (localhost dikecualikan untuk uji coba). Ada juga form kirim posisi manual untuk pengujian.
+
+### Simulasi demo
+
+`DemoDataSeeder` memberi posisi contoh sekitar Cilacap untuk 6 mobil demo. Gerakkan posisinya agar peta hidup:
+
+```bash
+php artisan gps:simulate --once
+php artisan gps:simulate --interval=5 --steps=60
+```
+
+Posisi simulasi ditandai `source: simulation` sehingga tidak tercampur dengan data GPS asli.

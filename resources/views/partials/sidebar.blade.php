@@ -32,6 +32,11 @@
             <span>Booking</span></a>
     </li>
     <li class="nav-item active">
+        <a class="nav-link" href="{{ route('admin.tracking.index') }}">
+            <i class="fas fa-fw fa-map-marker-alt"></i>
+            <span>Tracking GPS</span></a>
+    </li>
+    <li class="nav-item active">
         <a class="nav-link" href="{{ route('notifications.index') }}">
             <i class="fas fa-fw fa-bell"></i>
             <span>Notifikasi</span></a>

@@ -7,6 +7,7 @@ use App\Models\Message;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use App\Models\VehicleLocation;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -114,6 +115,26 @@ class DemoDataSeeder extends Seeder
                     'status' => Order::STATUS_PENDING,
                 ]
             );
+        }
+
+        // Posisi contoh sekitar Cilacap agar peta tracking langsung hidup.
+        // Gerakkan dengan: php artisan gps:simulate --once
+        $posisiDemo = [
+            'Toyota Avanza 1.5 G' => [-7.7180, 109.0150],
+            'Daihatsu Xenia 1.3 R' => [-7.7250, 109.0220],
+            'Honda Brio Satya' => [-7.7100, 109.0080],
+            'Toyota Innova Reborn' => [-7.7320, 109.0300],
+            'Suzuki Ertiga Hybrid' => [-7.7050, 109.0200],
+            'Mitsubishi Xpander' => [-7.7200, 109.0350],
+        ];
+        foreach ($posisiDemo as $nama => [$lat, $lng]) {
+            $car = Car::where('nama_mobil', $nama)->first();
+            if ($car) {
+                VehicleLocation::firstOrCreate(
+                    ['car_id' => $car->id, 'source' => VehicleLocation::SOURCE_SIMULATION, 'latitude' => $lat, 'longitude' => $lng],
+                    ['speed' => 0, 'heading' => 0, 'accuracy' => 10, 'recorded_at' => now()]
+                );
+            }
         }
 
     }
