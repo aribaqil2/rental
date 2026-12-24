@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Car extends Model
@@ -19,6 +20,11 @@ class Car extends Model
         'audio' => 'boolean',
         'ac' => 'boolean',
     ];
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 
     /**
      * Slug unik dari nama mobil, mis. "Toyota Avanza" lalu "toyota-avanza-2"

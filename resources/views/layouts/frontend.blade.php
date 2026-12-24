@@ -30,6 +30,13 @@
             <li class="nav-item">
               <a class="nav-link active" aria-current="page" href="{{ route('blog') }}">Blog</a>
             </li>
+            @auth
+            <li class="nav-item"><a class="nav-link active" href="{{ route('orders.index') }}">Booking Saya</a></li>
+            <li class="nav-item"><a class="nav-link active" href="{{ route('notifications.index') }}">Notifikasi @if(auth()->user()->unreadNotifications->count())({{ auth()->user()->unreadNotifications->count() }})@endif</a></li>
+            <li class="nav-item"><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-link nav-link">Logout</button></form></li>
+            @else
+            <li class="nav-item"><a class="nav-link active" href="{{ route('login') }}">Login</a></li>
+            @endauth
           </ul>
         </div>
       </div>

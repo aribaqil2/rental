@@ -4,7 +4,11 @@ namespace Database\Seeders;
 
 use App\Models\Car;
 use App\Models\Message;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Data contoh untuk uji coba lokal. Idempotent dan hanya dijalankan manual:
@@ -58,5 +62,59 @@ class DemoDataSeeder extends Seeder
                 ['nama' => $nama, 'pesan' => $isi]
             );
         }
+        $pelanggan = User::firstOrCreate(
+            ['email' => 'pelanggan@rental.test'],
+            ['name' => 'Budi Santoso', 'password' => Hash::make('password')]
+        );
+
+        $avanza = Car::where('nama_mobil', 'Toyota Avanza 1.5 G')->first();
+        $brio = Car::where('nama_mobil', 'Honda Brio Satya')->first();
+
+        if ($avanza) {
+            $booking = Order::firstOrCreate(
+                ['booking_code' => 'RNT-DEMO-001'],
+                [
+                    'user_id' => $pelanggan->id,
+                    'car_id' => $avanza->id,
+                    'customer_name' => 'Budi Santoso',
+                    'customer_phone' => '081234567890',
+                    'customer_address' => 'Cilacap, Jawa Tengah',
+                    'pickup_at' => now()->addDays(3)->setTime(9, 0),
+                    'return_at' => now()->addDays(5)->setTime(9, 0),
+                    'duration_days' => 2,
+                    'price_per_day' => $avanza->harga_sewa,
+                    'subtotal' => 2 * $avanza->harga_sewa,
+                    'deposit' => 500000,
+                    'total' => 2 * $avanza->harga_sewa + 500000,
+                    'status' => Order::STATUS_CONFIRMED,
+                ]
+            );
+            Payment::firstOrCreate(
+                ['order_id' => $booking->id, 'reference' => 'DEMO-TRANSFER-001'],
+                ['method' => 'transfer', 'amount' => $booking->total, 'status' => Payment::STATUS_PAID, 'paid_at' => now()]
+            );
+        }
+
+        if ($brio) {
+            Order::firstOrCreate(
+                ['booking_code' => 'RNT-DEMO-002'],
+                [
+                    'user_id' => $pelanggan->id,
+                    'car_id' => $brio->id,
+                    'customer_name' => 'Budi Santoso',
+                    'customer_phone' => '081234567890',
+                    'customer_address' => 'Cilacap, Jawa Tengah',
+                    'pickup_at' => now()->addDays(7)->setTime(8, 0),
+                    'return_at' => now()->addDays(8)->setTime(8, 0),
+                    'duration_days' => 1,
+                    'price_per_day' => $brio->harga_sewa,
+                    'subtotal' => $brio->harga_sewa,
+                    'deposit' => 500000,
+                    'total' => $brio->harga_sewa + 500000,
+                    'status' => Order::STATUS_PENDING,
+                ]
+            );
+        }
+
     }
 }
