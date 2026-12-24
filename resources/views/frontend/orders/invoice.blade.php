@@ -1,7 +1,10 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Invoice {{ $order->booking_code }}</title>
 <style>body{font-family:Arial,sans-serif;margin:40px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}.right{text-align:right}@media print{button{display:none}}</style></head>
 <body>
-<h1>{{ config('rental.name') }}</h1><p>Invoice Booking {{ $order->booking_code }}</p><hr>
+<h1>{{ $rentalSettings['name'] }}</h1>
+@if($rentalSettings['address'])<p>{{ $rentalSettings['address'] }}</p>@endif
+@if($rentalSettings['phone'] || $rentalSettings['whatsapp'])<p>{{ $rentalSettings['phone'] }} {{ $rentalSettings['whatsapp'] }}</p>@endif
+<p>Invoice Booking {{ $order->booking_code }}</p><hr>
 <p>Penyewa: {{ $order->customer_name }} ({{ $order->customer_phone }})<br>
 Mobil: {{ $order->car?->nama_mobil }}<br>
 Ambil: {{ $order->pickup_at?->format('d-m-Y H:i') }} &mdash; Kembali: {{ $order->return_at?->format('d-m-Y H:i') }}<br>

@@ -32,6 +32,14 @@
           </ul>
         </div>
         @endif
+        <div class="row justify-content-center mb-4"><div class="col-lg-10 m-auto">
+          <h4>{{ $rentalSettings['name'] }}</h4>
+          @if($rentalSettings['address'])<p class="mb-1">{{ $rentalSettings['address'] }}</p>@endif
+          @if($rentalSettings['phone'])<p class="mb-1">Telepon: {{ $rentalSettings['phone'] }}</p>@endif
+          @if($rentalSettings['whatsapp'])<p class="mb-1">WhatsApp: {{ $rentalSettings['whatsapp'] }}</p>@endif
+          @if($rentalSettings['email'])<p class="mb-1">Email: {{ $rentalSettings['email'] }}</p>@endif
+          @if($rentalSettings['operating_hours'])<p class="mb-1">Jam operasional: {{ $rentalSettings['operating_hours'] }}</p>@endif
+        </div></div>
         <div class="row justify-content-center">
           <div class="col-lg-10 m-auto">
             <div class="contact-form">

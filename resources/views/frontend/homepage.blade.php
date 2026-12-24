@@ -33,7 +33,26 @@
 <!-- section -->
 <section class="py-5">
   <div class="container px-4 px-lg-5 mt-5">
-    <h3 class="text-center mb-5">Daftar Barang</h3>
+    <h3 class="text-center mb-4">Daftar Mobil</h3>
+    <form method="GET" class="row g-2 justify-content-center mb-5">
+      <div class="col-md-2"><select name="status" class="form-select">
+        <option value="">Semua status</option>
+        <option value="tersedia" @selected(($filters['status'] ?? null) === 'tersedia')>Tersedia</option>
+        <option value="tidak tersedia" @selected(($filters['status'] ?? null) === 'tidak tersedia')>Tidak tersedia</option>
+      </select></div>
+      <div class="col-md-2"><select name="transmisi" class="form-select">
+        <option value="">Semua transmisi</option>
+        <option value="manual" @selected(($filters['transmisi'] ?? null) === 'manual')>Manual</option>
+        <option value="otomatis" @selected(($filters['transmisi'] ?? null) === 'otomatis')>Otomatis</option>
+      </select></div>
+      <div class="col-md-2"><input type="number" min="1" max="60" name="kursi" class="form-control" placeholder="Min. kursi" value="{{ $filters['kursi'] ?? '' }}"></div>
+      <div class="col-md-2"><select name="urut" class="form-select">
+        <option value="">Terbaru</option>
+        <option value="termurah" @selected(($filters['urut'] ?? null) === 'termurah')>Harga termurah</option>
+        <option value="termahal" @selected(($filters['urut'] ?? null) === 'termahal')>Harga termahal</option>
+      </select></div>
+      <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+    </form>
     <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
       
       @foreach($cars as $car)    
@@ -86,7 +105,7 @@
           <!-- Product actions-->
           <div class="card-footer border-top-0 bg-transparent">
             <div class="text-center">
-              <a class="btn btn-primary mt-auto" href="#">Sewa</a>
+              <a class="btn btn-primary mt-auto" href="{{ route('orders.create', $car->slug) }}">Sewa</a>
               <a
                 class="btn btn-info mt-auto text-white"
                 href="{{ route('detail', $car->slug) }}"
@@ -100,6 +119,22 @@
     </div>
   </div>
 </section>
+@if(!empty($rentalSettings['rental_terms']))
+<section class="py-5 bg-light"><div class="container px-4 px-lg-5">
+  <h3 class="text-center mb-4">Syarat Sewa</h3>
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <ul>
+      @foreach(preg_split('/\r\n|\r|\n/', $rentalSettings['rental_terms']) as $syarat)
+        @if(trim($syarat) !== '')<li>{{ trim($syarat) }}</li>@endif
+      @endforeach
+    </ul>
+    <p class="text-muted">Deposit Rp{{ number_format((int) $rentalSettings['deposit'], 0, ',', '.') }},
+    denda keterlambatan Rp{{ number_format((int) $rentalSettings['late_fee_per_day'], 0, ',', '.') }}/hari.
+    @if($rentalSettings['whatsapp'])Hubungi kami via WhatsApp {{ $rentalSettings['whatsapp'] }}.@endif
+    @if($rentalSettings['operating_hours'])Jam operasional: {{ $rentalSettings['operating_hours'] }}.@endif</p>
+  </div></div>
+</div></section>
+@endif
 @endsection
 
 

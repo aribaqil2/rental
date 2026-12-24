@@ -28,6 +28,8 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
+        // Batasi percobaan login untuk menahan brute force.
+        $this->middleware('throttle:10,1')->only('login');
         $this->middleware('auth')->only('logout');
     }
 
