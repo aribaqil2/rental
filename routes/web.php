@@ -3,7 +3,11 @@
 use App\Http\Controllers\Admin\CarController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MidtransCallbackController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +32,24 @@ Auth::routes();
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 
+Route::post('midtrans/callback', MidtransCallbackController::class)->name('midtrans.callback');
+
+Route::middleware('auth')->group(function () {
+    Route::get('booking', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('booking/{car:slug}', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('booking/{car:slug}', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('booking-saya/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('booking-saya/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('booking-saya/{order}/payment-proof', [OrderController::class, 'uploadProof'])->name('orders.paymentProof');
+    Route::post('booking-saya/{order}/pay-midtrans', [OrderController::class, 'payMidtrans'])->name('orders.payMidtrans');
+    Route::get('booking-saya/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice');
+    Route::get('booking-saya/{order}/document/{type}', [OrderController::class, 'document'])
+        ->whereIn('type', ['ktp', 'sim'])->name('orders.document');
+
+    Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+});
+
 Route::middleware(['auth', 'is_admin'])
     ->prefix('admin')
     ->as('admin.')
@@ -43,4 +65,16 @@ Route::middleware(['auth', 'is_admin'])
             ->name('messages.index');
         Route::delete('messages/{message}', [MessageController::class, 'destroy'])
             ->name('messages.destroy');
+
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::post('orders/{order}/transition/{status}', [AdminOrderController::class, 'transition'])
+            ->whereIn('status', ['confirmed', 'rejected', 'ongoing', 'completed', 'cancelled'])
+            ->name('orders.transition');
+        Route::post('payments/{payment}/verify', [AdminOrderController::class, 'verifyPayment'])
+            ->name('payments.verify');
+        Route::get('orders/{order}/document/{type}', [AdminOrderController::class, 'document'])
+            ->whereIn('type', ['ktp', 'sim'])->name('orders.document');
+        Route::get('payments/{payment}/proof', [AdminOrderController::class, 'proof'])
+            ->name('payments.proof');
     });

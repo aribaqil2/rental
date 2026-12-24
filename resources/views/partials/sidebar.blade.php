@@ -27,6 +27,16 @@
             <span>Daftar Mobil</span></a>
     </li>
     <li class="nav-item active">
+        <a class="nav-link" href="{{ route('admin.orders.index') }}">
+            <i class="fas fa-fw fa-calendar-check"></i>
+            <span>Booking</span></a>
+    </li>
+    <li class="nav-item active">
+        <a class="nav-link" href="{{ route('notifications.index') }}">
+            <i class="fas fa-fw fa-bell"></i>
+            <span>Notifikasi</span></a>
+    </li>
+    <li class="nav-item active">
         <a class="nav-link" href="{{ route('admin.messages.index') }}">
             <i class="fas fa-envelope fa-fw"></i>
             <span>Detail pesan</span></a>

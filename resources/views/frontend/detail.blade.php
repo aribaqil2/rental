@@ -115,9 +115,9 @@
               <div class="text-center">
                 <a
                   class="btn d-flex align-items-center justify-content-center btn-primary mt-auto"
-                  href="https://api.whatsapp.com/send/?phone=6285157007994&text&type=phone_number&app_absent=0"
+                  href="{{ route('orders.create', $car) }}"
                   style="column-gap: 0.4rem"
-                  >Sewa Mobil <i class="ri-whatsapp-line"></i></a>
+                  >Booking Mobil</a>
               </div>
             </div>
           </div>
