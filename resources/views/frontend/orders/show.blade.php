@@ -41,7 +41,7 @@ L.marker([{{ $lokasiMobil->latitude }}, {{ $lokasiMobil->longitude }}]).addTo(pe
 @endif
 <div class="card mb-4"><div class="card-body">
 <h4>Instruksi Pembayaran</h4>
-<p>Transfer ke {{ config('rental.bank_name') }} {{ config('rental.bank_account') ?: '(nomor rekening belum diatur admin)' }} a.n. {{ config('rental.bank_holder') ?: config('rental.name') }}, lalu unggah bukti di bawah. Atau bayar QRIS/Midtrans.</p>
+<p>Transfer ke {{ $rentalSettings['bank_name'] }} {{ $rentalSettings['bank_account'] ?: '(nomor rekening belum diatur admin)' }} a.n. {{ $rentalSettings['bank_holder'] ?: $rentalSettings['name'] }}, lalu unggah bukti di bawah. Atau bayar QRIS/Midtrans.</p>
 <form method="POST" action="{{ route('orders.paymentProof', $order) }}" enctype="multipart/form-data" class="row g-3">
 @csrf
 <div class="col-md-4"><label class="form-label">Metode</label><select name="method" class="form-select"><option value="transfer">Transfer</option><option value="qris">QRIS</option><option value="tunai">Tunai</option></select></div>

@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\CarController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TrackingController;
 use App\Http\Controllers\DriverLocationController;
 use App\Http\Controllers\HomeController;
@@ -11,6 +13,7 @@ use App\Http\Controllers\MidtransCallbackController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +27,17 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('homepage');
+Route::get('/health', function () {
+    try {
+        DB::connection()->getPdo();
+        $database = 'ok';
+    } catch (Throwable) {
+        $database = 'error';
+    }
+
+    return response()->json(['status' => $database === 'ok' ? 'ok' : 'error', 'database' => $database],
+        $database === 'ok' ? 200 : 503);
+})->name('health');
 Route::get('/detail/{car:slug}', [HomeController::class, 'detail'])->name('detail');
 Route::get('contact', [HomeController::class, 'contact'])->name('contact');
 Route::post('contact', [HomeController::class, 'contactStore'])->name('contact.store');
@@ -86,4 +100,10 @@ Route::middleware(['auth', 'is_admin'])
         Route::get('tracking/data', [TrackingController::class, 'data'])->name('tracking.data');
         Route::post('tracking/cars/{car}/token', [TrackingController::class, 'regenerateToken'])
             ->name('tracking.token');
+
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+
+        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });

@@ -2,6 +2,19 @@
 
 return [
     'name' => env('RENTAL_NAME', 'Cereaktive Rental Mobil'),
+    // Nilai awal pengaturan rental; admin dapat mengubahnya di halaman
+    // Pengaturan (tabel settings menimpa nilai di sini).
+    'address' => env('RENTAL_ADDRESS', ''),
+    'phone' => env('RENTAL_PHONE', ''),
+    'whatsapp' => env('RENTAL_WHATSAPP', ''),
+    'admin_whatsapp' => env('RENTAL_ADMIN_WHATSAPP', ''),
+    'email' => env('RENTAL_EMAIL', ''),
+    'operating_hours' => env('RENTAL_OPERATING_HOURS', ''),
+    'rental_terms' => env('RENTAL_TERMS', ''),
+    'whatsapp_gateway' => [
+        'fonnte_token' => env('FONNTE_TOKEN'),
+        'fonnte_endpoint' => env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
+    ],
     'deposit' => (int) env('RENTAL_DEPOSIT', 500000),
     'late_fee_per_day' => (int) env('RENTAL_LATE_FEE_PER_DAY', 100000),
     'bank_name' => env('RENTAL_BANK_NAME', 'BCA'),

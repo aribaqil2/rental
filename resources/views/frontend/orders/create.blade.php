@@ -2,7 +2,7 @@
 @section('content')
 <section class="py-5"><div class="container">
 <h2>Booking {{ $car->nama_mobil }}</h2>
-<p>Harga Rp{{ number_format($car->harga_sewa, 0, ',', '.') }}/hari, deposit Rp{{ number_format(config('rental.deposit'), 0, ',', '.') }}. Status: {{ $car->status }}</p>
+<p>Harga Rp{{ number_format($car->harga_sewa, 0, ',', '.') }}/hari, deposit Rp{{ number_format((int) $rentalSettings['deposit'], 0, ',', '.') }}. Status: {{ $car->status }}</p>
 @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 <form method="POST" action="{{ route('orders.store', $car) }}" enctype="multipart/form-data" class="row g-3">
 @csrf

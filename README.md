@@ -73,9 +73,6 @@ Pembayaran dapat berupa transfer/QRIS/tunai dengan unggah bukti lalu diverifikas
 
 Notifikasi dalam aplikasi muncul untuk admin saat booking baru dan untuk pelanggan saat status/pembayaran berubah. Email hanya dikirim bila mailer terkonfigurasi selain `log`/`array`.
 
-## Roadmap
-
-- **Fase 4 — operasional:** notifikasi WhatsApp/email, laporan pendapatan dan utilisasi, pengaturan perusahaan, dan panduan deployment.
 
 ## Tracking GPS (Fase 3)
 
@@ -114,3 +111,13 @@ php artisan gps:simulate --interval=5 --steps=60
 ```
 
 Posisi simulasi ditandai `source: simulation` sehingga tidak tercampur dengan data GPS asli.
+
+
+## Operasional (Fase 4)
+
+- **Notifikasi WhatsApp (Fonnte):** booking baru diteruskan ke nomor WhatsApp admin, perubahan status dan pembayaran terverifikasi ke WhatsApp penyewa, serta pengingat pengembalian H-1 dan keterlambatan lewat perintah terjadwal `php artisan rental:reminders` (harian 07.00, butuh cron `schedule:run`). Hanya aktif bila `FONNTE_TOKEN` diisi di `.env`; tanpa token pesan hanya tercatat sebagai simulasi di log dan tidak menimbulkan error. Nomor WhatsApp admin diatur di halaman Pengaturan.
+- **Laporan admin:** menu **Laporan** menampilkan pendapatan dari pembayaran lunas, booking per status, denda terkumpul, mobil terlaris, dan utilisasi mobil per periode (bawaan bulan berjalan, bisa rentang tanggal), lengkap dengan ekspor CSV.
+- **Pengaturan rental:** menu **Pengaturan** untuk nama, alamat, telepon/WhatsApp, email, jam operasional, syarat sewa, rekening transfer, deposit, dan denda per hari. Nilai awal dari `config/rental.php`/`.env`, tersimpan di tabel `settings`, dan dipakai halaman publik, kontak, invoice, serta perhitungan booking.
+- **Katalog publik:** filter status, transmisi, minimal kursi, dan urut harga; syarat sewa dan info kontak tampil dari pengaturan.
+- **Keamanan produksi:** security headers, `SESSION_SECURE_COOKIE` lewat `.env`, dan throttle percobaan login.
+- **Deployment:** lihat `DEPLOYMENT.md` (Docker dan manual Ubuntu/nginx/HTTPS, cron scheduler, backup, checklist go-live). Endpoint `GET /health` untuk pemeriksaan kesehatan.

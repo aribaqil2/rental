@@ -37,6 +37,16 @@
             <span>Tracking GPS</span></a>
     </li>
     <li class="nav-item active">
+        <a class="nav-link" href="{{ route('admin.reports.index') }}">
+            <i class="fas fa-fw fa-chart-bar"></i>
+            <span>Laporan</span></a>
+    </li>
+    <li class="nav-item active">
+        <a class="nav-link" href="{{ route('admin.settings.index') }}">
+            <i class="fas fa-fw fa-cog"></i>
+            <span>Pengaturan</span></a>
+    </li>
+    <li class="nav-item active">
         <a class="nav-link" href="{{ route('notifications.index') }}">
             <i class="fas fa-fw fa-bell"></i>
             <span>Notifikasi</span></a>

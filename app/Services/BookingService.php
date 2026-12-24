@@ -15,6 +15,11 @@ use Illuminate\Validation\ValidationException;
 
 class BookingService
 {
+    public function __construct(
+        private RentalSettings $settings,
+        private WhatsAppService $whatsapp,
+    ) {}
+
     public function create(User $user, Car $car, array $data, ?UploadedFile $ktp = null, ?UploadedFile $sim = null): Order
     {
         $pickup = Carbon::parse($data['pickup_at']);
@@ -35,7 +40,7 @@ class BookingService
 
         $duration = max(1, (int) ceil($pickup->diffInMinutes($return) / 1440));
         $subtotal = $duration * $car->harga_sewa;
-        $deposit = (int) config('rental.deposit');
+        $deposit = $this->settings->int('deposit');
 
         $order = DB::transaction(fn () => Order::create([
             'user_id' => $user->id,
@@ -58,6 +63,11 @@ class BookingService
         ]));
 
         $this->notifyAdmins($order, 'Booking baru '.$order->booking_code.' untuk '.$car->nama_mobil.'.');
+        $this->whatsapp->send($this->settings->get('admin_whatsapp'),
+            'Booking baru '.$order->booking_code.' untuk '.$car->nama_mobil
+            .' oleh '.$order->customer_name.' ('.$order->customer_phone.'), ambil '
+            .$order->pickup_at->format('d-m-Y H:i').', total Rp'
+            .number_format($order->total, 0, ',', '.').'.');
 
         return $order;
     }
@@ -97,7 +107,7 @@ class BookingService
                 $lateDays = $returned->greaterThan($order->return_at)
                     ? (int) ceil($order->return_at->diffInMinutes($returned) / 1440)
                     : 0;
-                $order->late_fee = $lateDays * (int) config('rental.late_fee_per_day');
+                $order->late_fee = $lateDays * $this->settings->int('late_fee_per_day');
                 $order->deposit_refunded = max(0, $order->deposit - $order->late_fee);
                 if (! Order::where('car_id', $order->car_id)->where('status', Order::STATUS_ONGOING)->whereKeyNot($order->id)->exists()) {
                     $order->car->update(['status' => 'tersedia']);
@@ -107,10 +117,13 @@ class BookingService
             $order->save();
         });
 
+        $fresh = $order->fresh();
         $order->user?->notify(new BookingNotification(
-            $order->fresh(),
-            'Status booking '.$order->booking_code.' berubah menjadi '.$order->fresh()->statusLabel().'.'
+            $fresh,
+            'Status booking '.$order->booking_code.' berubah menjadi '.$fresh->statusLabel().'.'
         ));
+        $this->whatsapp->send($fresh->customer_phone,
+            'Status booking '.$fresh->booking_code.' berubah menjadi '.$fresh->statusLabel().'.');
 
         return $order->fresh();
     }
@@ -135,11 +148,13 @@ class BookingService
             'admin_note' => $note,
         ]);
 
-        $payment->order->user?->notify(new BookingNotification(
-            $payment->order,
-            $paid ? 'Pembayaran booking '.$payment->order->booking_code.' terverifikasi lunas.'
-                  : 'Pembayaran booking '.$payment->order->booking_code.' dinyatakan gagal, silakan hubungi admin.'
-        ));
+        $message = $paid
+            ? 'Pembayaran booking '.$payment->order->booking_code.' terverifikasi lunas.'
+            : 'Pembayaran booking '.$payment->order->booking_code.' dinyatakan gagal, silakan hubungi admin.';
+        $payment->order->user?->notify(new BookingNotification($payment->order, $message));
+        if ($paid) {
+            $this->whatsapp->send($payment->order->customer_phone, $message);
+        }
 
         return $payment->fresh();
     }
