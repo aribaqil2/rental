@@ -29,6 +29,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('homepage');
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa/icons/{name}', [PwaController::class, 'icon'])
+    ->where('name', '[A-Za-z0-9._-]+')
+    ->name('pwa.icon');
 Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 Route::get('/health', function () {
     try {

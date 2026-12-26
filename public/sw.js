@@ -2,7 +2,7 @@
    Aman: hanya aset statis dan halaman publik yang di-cache.
    Halaman admin, booking, pembayaran, notifikasi, login, driver, dan API
    tidak pernah di-cache agar data pribadi tidak basi dan tidak tersimpan. */
-const CACHE_VERSION = 'rental-pwa-v1';
+const CACHE_VERSION = 'rental-pwa-v2';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const PAGE_CACHE = CACHE_VERSION + '-pages';
 
@@ -11,10 +11,10 @@ const PRECACHE = [
   '/manifest.webmanifest',
   '/css/rental-ui.css',
   '/js/pwa.js',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
+  '/pwa/icons/icon-192.png',
+  '/pwa/icons/icon-512.png',
+  '/pwa/icons/icon-maskable-512.png',
+  '/pwa/icons/apple-touch-icon.png',
 ];
 
 const SENSITIVE_PREFIXES = [
