@@ -6,7 +6,7 @@
 <strong>Mobil:</strong> {{ $order->car?->nama_mobil }}<br>
 <strong>Ambil:</strong> {{ $order->pickup_at?->format('d-m-Y H:i') }}<br>
 <strong>Kembali:</strong> {{ $order->return_at?->format('d-m-Y H:i') }} ({{ $order->duration_days }} hari)<br>
-<strong>Status:</strong> {{ $order->statusLabel() }}<br>
+<strong>Status:</strong> <span class="badge badge-status badge-{{ $order->status }}">{{ $order->statusLabel() }}</span><br>
 <strong>Subtotal:</strong> Rp{{ number_format($order->subtotal, 0, ',', '.') }} |
 <strong>Deposit:</strong> Rp{{ number_format($order->deposit, 0, ',', '.') }} |
 <strong>Denda:</strong> Rp{{ number_format($order->late_fee, 0, ',', '.') }} |
@@ -29,9 +29,9 @@
 @endforeach
 </div>
 <h4 class="mt-4">Pembayaran</h4>
-<table class="table table-bordered"><thead><tr><th>Metode</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th>Verifikasi</th></tr></thead><tbody>
+<table class="table"><thead><tr><th>Metode</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th>Verifikasi</th></tr></thead><tbody>
 @forelse($order->payments as $payment)
-<tr><td>{{ strtoupper($payment->method) }}</td><td>Rp{{ number_format($payment->amount, 0, ',', '.') }}</td><td>{{ $payment->status }}</td>
+<tr><td>{{ strtoupper($payment->method) }}</td><td>Rp{{ number_format($payment->amount, 0, ',', '.') }}</td><td><span class="badge badge-status {{ $payment->status === 'paid' ? 'badge-completed' : ($payment->status === 'pending' ? 'badge-pending' : 'badge-rejected') }}">{{ ['paid' => 'Lunas', 'pending' => 'Menunggu verifikasi', 'failed' => 'Gagal', 'refunded' => 'Dikembalikan'][$payment->status] ?? $payment->status }}</span></td>
 <td>@if($payment->proof_path)<a href="{{ route('admin.payments.proof', $payment) }}">Lihat bukti</a>@else - @endif</td>
 <td>@if($payment->status === 'pending')
 <form method="POST" action="{{ route('admin.payments.verify', $payment) }}" class="d-inline">@csrf<input type="hidden" name="paid" value="1"><button class="btn btn-sm btn-success">Lunas</button></form>

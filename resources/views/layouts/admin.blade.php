@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
 
@@ -9,7 +9,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <title>Handal - Dashboard</title>
+    <title>Admin — {{ $rentalSettings['name'] ?? 'Rental Mobil' }}</title>
 
     <!-- Custom fonts for this template-->
     <link href="/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
@@ -19,6 +19,7 @@
 
     <!-- Custom styles for this template-->
     <link href="/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="{{ asset('css/rental-ui.css') }}" rel="stylesheet">
 
 </head>
 
@@ -42,23 +43,10 @@
 
                     <!-- Sidebar Toggle (Topbar) -->
                     <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-                        <i class=""></i>
+                        <i class="fa fa-bars"></i>
                     </button>
 
-                    <!-- Topbar Search -->
-                    <form
-                        class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-                        <div class="input-group">
-                            <input type="text" class="form-control bg-light border-0 small" placeholder="Search for..."
-                                aria-label="Search" aria-describedby="basic-addon2">
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="button">
-                                    <i class="fas fa-search fa-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-
+                    
                     <!-- Topbar Navbar -->
                     <ul class="navbar-nav ml-auto">
 
@@ -86,33 +74,21 @@
                             </div>
                         </li>
 
-                        <!-- Nav Item - Alerts -->
-                        <li class="nav-item dropdown no-arrow mx-1">
-                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-                                   ta-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <li class="nav-item mx-1">
+                            <a class="nav-link" href="{{ route('notifications.index') }}" aria-label="Notifikasi">
                                 <i class="fas fa-bell fa-fw"></i>
-                                <!-- Counter - Alerts -->
-                                <span class="badge badge-danger badge-counter">0</span>
+                                @if(auth()->user()?->unreadNotifications->count())
+                                <span class="badge badge-danger badge-counter">{{ auth()->user()->unreadNotifications->count() }}</span>
+                                @endif
                             </a>
-                            <!-- Dropdown - Alerts -->
-                            
                         </li>
-
-                        <!-- Nav Item - Messages -->
-                        <li class="nav-item dropdown no-arrow mx-1">
-                            <a class="nav-link dropdown-toggle" href="#" id="messagesDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <li class="nav-item mx-1">
+                            <a class="nav-link" href="{{ route('admin.messages.index') }}" aria-label="Pesan masuk">
                                 <i class="fas fa-envelope fa-fw"></i>
-
                             </a>
-                            <!-- Dropdown - Messages -->
-                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"aria-labelledby="messagesDropdown">
-                                <h6 class="dropdown-header">
-                                    Message Center
-                                </h6>
-                                
-                                <a class="dropdown-item text-center small text-gray-500" href="#">Read More Messages</a>
-                            </div>
+                        </li>
+                        <li class="nav-item mx-1 d-none d-md-block">
+                            <a class="btn btn-outline-primary btn-sm" href="{{ route('homepage') }}">Lihat Situs</a>
                         </li>
 
                         <div class="topbar-divider d-none d-sm-block"></div>
@@ -164,6 +140,18 @@
 
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
+                    @if(session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    @endif
+                    @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Tutup"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    @endif
                     @if (session()->has('message'))
                     
                     <!-- Page Heading -->
@@ -197,7 +185,7 @@
             <footer class="sticky-footer bg-white">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
-                        <span>ya &copy; Rental Mobil Hamba Allah</span>
+                        <span>&copy; {{ date('Y') }} {{ $rentalSettings['name'] ?? 'Rental Mobil' }} — Panel Admin</span>
                     </div>
                 </div>
             </footer>

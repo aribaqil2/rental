@@ -1,7 +1,8 @@
 @extends('layouts.admin')
 @section('content')
 <div class="container-fluid">
-    <h1 class="h3 mb-4 text-gray-800">Tracking GPS</h1>
+    <h1 class="h3 mb-1">Tracking GPS</h1>
+    <p class="text-muted mb-4">Posisi terakhir seluruh armada, diperbarui otomatis.</p>
     @if(session('message'))<div class="alert alert-success">{{ session('message') }}</div>@endif
     @if(session('gps_token'))
         <div class="alert alert-warning">
@@ -21,12 +22,12 @@
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Mobil</h6></div>
-                <div class="list-group list-group-flush" id="daftar-mobil">
+                <div class="list-group list-group-flush rm-tracking-list" id="daftar-mobil">
                     @foreach($cars as $car)
-                        <div class="list-group-item" data-car="{{ $car->id }}">
+                        <div class="list-group-item rm-tracking-item" data-car="{{ $car->id }}">
                             <div class="d-flex justify-content-between align-items-start">
                                 <button type="button" class="btn btn-link p-0 text-left font-weight-bold" onclick="fokusMobil({{ $car->id }})">{{ $car->nama_mobil }}</button>
-                                <span class="badge badge-secondary" data-role="status">-</span>
+                                <span class="badge badge-status badge-tidak-tersedia" data-role="status">Memuat</span>
                             </div>
                             <div class="small text-muted" data-role="detail">Memuat posisi...</div>
                             <form method="POST" action="{{ route('admin.tracking.token', $car) }}" class="mt-2"
@@ -41,8 +42,8 @@
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}">
+<script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
 <script>
 const peta = L.map('peta').setView([{{ $centerLatitude }}, {{ $centerLongitude }}], 13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -79,7 +80,7 @@ async function muatData() {
             if (item) {
                 const badge = item.querySelector('[data-role="status"]');
                 badge.textContent = p.latitude === null ? 'Belum ada data' : (p.online ? 'Online' : 'Offline');
-                badge.className = 'badge ' + (p.online ? 'badge-success' : 'badge-secondary');
+                badge.className = 'badge badge-status ' + (p.online ? 'badge-tersedia' : 'badge-tidak-tersedia');
                 item.querySelector('[data-role="detail"]').textContent = p.latitude === null
                     ? 'Belum pernah mengirim posisi.'
                     : `${p.speed ?? 0} km/jam · ${p.recorded_label} · sumber: ${p.source}`;
@@ -89,7 +90,7 @@ async function muatData() {
             if (marker[p.car_id]) {
                 marker[p.car_id].setLatLng([p.latitude, p.longitude]).setPopupContent(isi);
             } else {
-                marker[p.car_id] = L.marker([p.latitude, p.longitude]).addTo(peta).bindPopup(isi);
+                marker[p.car_id] = L.marker([p.latitude, p.longitude], {icon: L.divIcon({className:'',html:'<div class="rm-map-pin"></div>',iconSize:[30,30],iconAnchor:[15,28],popupAnchor:[0,-26]})}).addTo(peta).bindPopup(isi);
             }
         });
     } catch (e) { /* polling berikutnya mencoba lagi */ }

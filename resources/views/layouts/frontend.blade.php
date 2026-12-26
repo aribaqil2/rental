@@ -1,146 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bootstrap demo</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous" />
-    <link rel="stylesheet" href="/css/style.css" />
-  </head>
-  <body>
-    <!-- navbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
-      <div class="container">
-        <img src="/img/A.png" alt="Bootstrap" width="30" height="24" />
-        <a class="navbar-brand fw-bold" href="#">Hamba Allah</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-auto">
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="{{ $rentalSettings['name'] ?? 'Rental Mobil' }} — sewa mobil mudah, booking online, dan tracking GPS." />
+  <title>@yield('title', $rentalSettings['name'] ?? 'Rental Mobil')</title>
+  @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+  <link rel="stylesheet" href="{{ asset('fontawesome-free/css/all.min.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/rental-ui.css') }}" />
+  @stack('styles')
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg rm-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand rm-brand" href="{{ route('homepage') }}">
+        <span class="rm-brand-mark"><i class="fas fa-car-side" aria-hidden="true"></i></span>
+        {{ $rentalSettings['name'] ?? 'Rental Mobil' }}
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Buka menu navigasi">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <li class="nav-item"><a class="nav-link {{ request()->routeIs('homepage') ? 'active' : '' }}" href="{{ route('homepage') }}">Beranda</a></li>
+          <li class="nav-item"><a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">Tentang Kami</a></li>
+          <li class="nav-item"><a class="nav-link {{ request()->routeIs('contact') ? 'active' : '' }}" href="{{ route('contact') }}">Kontak</a></li>
+          <li class="nav-item"><a class="nav-link {{ request()->routeIs('blog') ? 'active' : '' }}" href="{{ route('blog') }}">Blog</a></li>
+          @auth
+            <li class="nav-item"><a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">Booking Saya</a></li>
             <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{{ route('homepage') }}">Home</a>
+              <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}">
+                Notifikasi
+                @if(auth()->user()->unreadNotifications->count())
+                  <span class="rm-notif-count">{{ auth()->user()->unreadNotifications->count() }}</span>
+                @endif
+              </a>
             </li>
+            @if(auth()->user()->is_admin)
+              <li class="nav-item"><a class="btn btn-outline-primary btn-sm ms-lg-2" href="{{ route('admin.dashboard.index') }}">Panel Admin</a></li>
+            @endif
             <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{{ route('about') }}">Tentang Kami</a>
+              <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                @csrf
+                <button type="submit" class="btn btn-link nav-link">Logout</button>
+              </form>
             </li>
-            <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{{ route('contact') }}">Kontak</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{{ route('blog') }}">Blog</a>
-            </li>
+          @else
+            <li class="nav-item"><a class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}" href="{{ route('login') }}">Login</a></li>
+            <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="{{ route('register') }}">Daftar</a></li>
+          @endauth
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  @if(session('success') || session('message'))
+    <div class="container mt-3">
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') ?? session('message') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      </div>
+    </div>
+  @endif
+  @if(session('error'))
+    <div class="container mt-3">
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      </div>
+    </div>
+  @endif
+
+  <main>
+    @yield('content')
+  </main>
+
+  <footer class="rm-footer">
+    <div class="container py-5">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <a class="rm-brand text-white" href="{{ route('homepage') }}">
+            <span class="rm-brand-mark"><i class="fas fa-car-side" aria-hidden="true"></i></span>
+            {{ $rentalSettings['name'] ?? 'Rental Mobil' }}
+          </a>
+          <p class="mt-3 mb-0">Sewa mobil harian dengan booking online, pembayaran jelas, dan unit terpantau GPS selama masa sewa.</p>
+        </div>
+        <div class="col-md-2">
+          <h6>Menu</h6>
+          <ul class="list-unstyled">
+            <li><a href="{{ route('homepage') }}">Beranda</a></li>
+            <li><a href="{{ route('about') }}">Tentang Kami</a></li>
+            <li><a href="{{ route('blog') }}">Blog</a></li>
+            <li><a href="{{ route('contact') }}">Kontak</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h6>Layanan</h6>
+          <ul class="list-unstyled">
+            <li><a href="{{ route('homepage') }}">Katalog Mobil</a></li>
             @auth
-            <li class="nav-item"><a class="nav-link active" href="{{ route('orders.index') }}">Booking Saya</a></li>
-            <li class="nav-item"><a class="nav-link active" href="{{ route('notifications.index') }}">Notifikasi @if(auth()->user()->unreadNotifications->count())({{ auth()->user()->unreadNotifications->count() }})@endif</a></li>
-            <li class="nav-item"><form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-link nav-link">Logout</button></form></li>
+              <li><a href="{{ route('orders.index') }}">Booking Saya</a></li>
+              <li><a href="{{ route('notifications.index') }}">Notifikasi</a></li>
             @else
-            <li class="nav-item"><a class="nav-link active" href="{{ route('login') }}">Login</a></li>
+              <li><a href="{{ route('login') }}">Login</a></li>
+              <li><a href="{{ route('register') }}">Daftar Akun</a></li>
             @endauth
           </ul>
         </div>
-      </div>
-    </nav>
-    <!-- akhir navbar -->
-    <!-- col-md-8 col-md-offset-2 -->
-    <!-- header -->
-    @yield('content')
-<div class="my-5 mb-0 pb-0">
-  <!-- Footer -->
-  <footer
-          class="text-center text-lg-start text-dark"
-          style="background-color: #ffffff">
-    <!-- Section: Links  -->
-    <section class="">
-      <div class="container text-center text-md-start ">
-        <!-- Grid row -->
-        <div class="row mt-3">
-          <!-- Grid column -->
-          <div class="col-md-3 col-lg-4 col-xl-3 mx-auto mb-4">
-            <!-- Content -->
-            <h6 class="text-uppercase fw-bold">Nama Perusahaan</h6>
-            <hr
-                class="mb-4 mt-0 d-inline-block mx-auto"
-                style="width: 60px; background-color: #000000; height: 2px"
-                />
-            <p>
-              Handal
-            </p>
-          </div>
-          <!-- Grid column -->
-
-          <!-- Grid column -->
-          <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mb-4">
-            <!-- Links -->
-            <h6 class="text-uppercase fw-bold">Products</h6>
-            <hr
-                class="mb-4 mt-0 d-inline-block mx-auto"
-                style="width: 60px; background-color: #000000; height: 2px"
-                />
-            <p>
-              <a href="#!" class="text-dark">Product Handal</a>
-            </p>
-            <p>
-              <a href="#!" class="text-dark">Paket Barang</a>
-            </p>
-          </div>
-          <!-- Grid column -->
-
-          <!-- Grid column -->
-          <div class="col-md-3 col-lg-2 col-xl-2 mx-auto mb-4">
-            <!-- Links -->
-            <h6 class="text-uppercase fw-bold">links</h6>
-            <hr
-                class="mb-4 mt-0 d-inline-block mx-auto"
-                style="width: 60px; background-color: #000000; height: 2px"
-                />
-            <p>
-              <a href="#!" class="text-dark">Your Account</a>
-            </p>
-            <p>
-              <a href="#!" class="text-dark">Become an Affiliate</a>
-            </p>
-            <p>
-              <a href="#!" class="text-dark">Shipping Rates</a>
-            </p>
-            <p>
-              <a href="#!" class="text-dark">Help</a>
-            </p>
-          </div>
-          <!-- Grid column -->
-
-          <!-- Grid column -->
-          <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mb-md-0 mb-4">
-            <!-- Links -->
-            <h6 class="text-uppercase fw-bold">Contact</h6>
-            <hr
-                class="mb-4 mt-0 d-inline-block mx-auto"
-                style="width: 60px; background-color: #020202; height: 2px"
-                />
-            <p><i class="fas fa-home mr-3"></i> Jl.</p>
-            <p><i class="fas fa-envelope mr-3"></i> Rental@example.com</p>
-            <p><i class="fas fa-phone mr-3"></i> + 26 888 999 88</p>
-            <p><i class="fas fa-print mr-3"></i> + 26 234 567 89</p>
-          </div>
-          <!-- Grid column -->
+        <div class="col-md-3">
+          <h6>Hubungi Kami</h6>
+          <ul class="list-unstyled">
+            @if(!empty($rentalSettings['address']))<li><i class="fas fa-map-marker-alt me-2" aria-hidden="true"></i>{{ $rentalSettings['address'] }}</li>@endif
+            @if(!empty($rentalSettings['whatsapp']))<li><i class="fab fa-whatsapp me-2" aria-hidden="true"></i>{{ $rentalSettings['whatsapp'] }}</li>@endif
+            @if(!empty($rentalSettings['phone']))<li><i class="fas fa-phone me-2" aria-hidden="true"></i>{{ $rentalSettings['phone'] }}</li>@endif
+            @if(!empty($rentalSettings['email']))<li><i class="fas fa-envelope me-2" aria-hidden="true"></i>{{ $rentalSettings['email'] }}</li>@endif
+            @if(!empty($rentalSettings['operating_hours']))<li><i class="fas fa-clock me-2" aria-hidden="true"></i>{{ $rentalSettings['operating_hours'] }}</li>@endif
+            @if(empty($rentalSettings['address']) && empty($rentalSettings['whatsapp']) && empty($rentalSettings['email']))
+              <li>Info kontak dapat diatur admin di menu Pengaturan.</li>
+            @endif
+          </ul>
         </div>
-        <!-- Grid row -->
       </div>
-    </section>
-    <!-- Section: Links  -->
-
-    <!-- Copyright -->
-    <div
-         class="text-center p-3"
-         style="background-color: rgba(0, 0, 0, 0.2)"
-         >
-      Copyright by © Handal 
     </div>
-    <!-- Copyright -->
+    <div class="rm-copy">
+      <div class="container py-3 d-flex flex-wrap justify-content-between gap-2">
+        <span>&copy; {{ date('Y') }} {{ $rentalSettings['name'] ?? 'Rental Mobil' }}. Seluruh hak cipta dilindungi.</span>
+        <span>Booking online &middot; Tracking GPS</span>
+      </div>
+    </div>
   </footer>
-  <!-- Footer -->
-</div>
-<!-- End of .container -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
-  </body>
+
+    @stack('scripts')
+</body>
 </html>
