@@ -3,10 +3,10 @@
 @section('content')
     <!-- about me -->
   <section id="about">
-    <header class="bg-dark py-5">
+    <header class="rm-page-head">
       <div class="container px-4 px-lg-5 my-5">
-        <div class="text-center text-white">
-          <h1 class="display-4 fw-bolder">Tentang Kami</h1>
+        <div class="">
+          <h1 class="h2">Tentang Kami</h1>
         </div>
       </div>
     </header>

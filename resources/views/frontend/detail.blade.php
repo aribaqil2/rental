@@ -1,128 +1,68 @@
 @extends('layouts.frontend')
 
+@section('title', $car->nama_mobil . ' — ' . ($rentalSettings['name'] ?? 'Rental Mobil'))
+
 @section('content')
-<header class="bg-dark py-5">
-    <div class="container px-4 px-lg-5 my-5">
-      <div class="text-center text-white">
-        <h1 class="display-4 fw-bolder">Detail Barang</h1>
-      </div>
-    </div>
-  </header>
-  <!-- Section-->
-  <section class="py-5">
-    <div class="container px-4 px-lg-5 mt-5">
-      <div class="row justify-content-center">
-        <div class="col-lg-8 mb-5">
-          <div class="card h-100">
-            <!-- Product image-->
-            <img
-              class="card-img-top"
-              src="{{ Storage::url($car->gambar) }}"
-              alt="{{ $car->nama_mobil }}"
-            />
-            <!-- Product details-->
-            <div class="card-body card-body-custom pt-4">
-              <div>
-                <!-- Product name-->
-                <h3 class="fw-bolder text-primary">Deskripsi</h3>
-                <p>
-                  {{ $car->deskripsi }}
-                </p>
-                <div class="mobil-info-list border-top pt-4">
-                  <ul class="list-unstyled">
-                    <li>
-                      @if($car->p3k)
-                      <i class="ri-checkbox-circle-line"></i>
-                      <span>P3K</span>
-                      @else
-                      <i class="ri-close-circle-line text-secondary"></i>
-                      <span>P3K</span>
-                      @endif
-                    </li>
-                    <li>
-                      @if($car->charger)
-                        <i class="ri-checkbox-circle-line"></i>
-                        <span>CHARGER</span>
-                      @else
-                        <i class="ri-close-circle-line text-secondary"></i>
-                        <span>CHARGER</span>
-                      @endif
-                    </li>
-                    <li>
-                      @if($car->audio)
-                        <i class="ri-checkbox-circle-line"></i>
-                        <span>AUDIO</span>
-                      @else
-                        <i class="ri-close-circle-line text-secondary"></i>
-                        <span>AUDIO</span>
-                      @endif
-                    </li>
-                    <li>
-                      @if($car->charger)
-                        <i class="ri-checkbox-circle-line"></i>
-                        <span>AC</span>
-                      @else
-                        <i class="ri-close-circle-line text-secondary"></i>
-                        <span>AC</span>
-                      @endif
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+<header class="rm-page-head">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2" style="--bs-breadcrumb-divider-color:#8fb0d4">
+        <li class="breadcrumb-item"><a href="{{ route('homepage') }}" class="text-white-50">Beranda</a></li>
+        <li class="breadcrumb-item active text-white" aria-current="page">{{ $car->nama_mobil }}</li>
+      </ol>
+    </nav>
+    <h1>{{ $car->nama_mobil }}</h1>
+    <p>{{ ucfirst($car->transmisi) }} &middot; {{ $car->jumlah_kursi }} kursi &middot; {{ $car->bahan_bakar }}</p>
+  </div>
+</header>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card mb-4">
+          <img class="rm-detail-photo" src="{{ Storage::url($car->gambar) }}" onerror="this.onerror=null;this.src='{{ asset('img/s-1.png') }}'" alt="Foto {{ $car->nama_mobil }}">
+          <div class="card-body p-4">
+            <h2 class="h5">Deskripsi</h2>
+            <p class="mb-4">{{ $car->deskripsi ?: 'Mobil terawat, bersih, dan siap digunakan untuk perjalanan dalam maupun luar kota.' }}</p>
+            <h2 class="h5">Fasilitas</h2>
+            <ul class="rm-facility mb-0">
+              <li class="{{ $car->ac ? 'on' : 'off' }}">{{ $car->ac ? '✓' : '✕' }} AC</li>
+              <li class="{{ $car->audio ? 'on' : 'off' }}">{{ $car->audio ? '✓' : '✕' }} Audio</li>
+              <li class="{{ $car->charger ? 'on' : 'off' }}">{{ $car->charger ? '✓' : '✕' }} Charger</li>
+              <li class="{{ $car->p3k ? 'on' : 'off' }}">{{ $car->p3k ? '✓' : '✕' }} P3K</li>
+            </ul>
           </div>
         </div>
-        <div class="col-lg-4 mb-5">
-          <div class="card">
-            <!-- Product details-->
-            <div class="card-body card-body-custom pt-4">
-              <div class="text-center">
-                <!-- Product name-->
-                <div
-                  class="d-flex justify-content-between align-items-center"
-                >
-                  <h5 class="fw-bolder">{{ $car->nama_mobil }}</h5>
-                  <div class="rent-price mb-3">
-                    <span style="font-size: 1rem" class="text-primary"
-                      >Rp.{{ number_format($car->harga_sewa) }}/</span
-                    >day
-                  </div>
-                </div>
-                <ul class="list-unstyled list-style-group">
-                  <li
-                    class="border-bottom p-2 d-flex justify-content-between"
-                  >
-                    <span>Bahan Bakar</span>
-                    <span style="font-weight: 600">{{ $car->bahan_bakar }}</span>
-                  </li>
-                  <li
-                    class="border-bottom p-2 d-flex justify-content-between"
-                  >
-                    <span>Jumlah Kursi</span>
-                    <span style="font-weight: 600">{{ $car->jumlah_kursi }}</span>
-                  </li>
-                  <li
-                    class="border-bottom p-2 d-flex justify-content-between"
-                  >
-                    <span>Transmisi</span>
-                    <span style="font-weight: 600">{{ $car->transmisi }}</span>
-                  </li>
-                </ul>
-              </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card rm-booking-panel">
+          <div class="card-body p-4">
+            <span class="badge badge-status {{ $car->status === 'tersedia' ? 'badge-tersedia' : 'badge-tidak-tersedia' }}">{{ ucfirst($car->status) }}</span>
+            <div class="rm-price mt-3" style="font-size:1.6rem">Rp{{ number_format($car->harga_sewa, 0, ',', '.') }}<small> / hari</small></div>
+
+            <div class="mt-3">
+              <div class="rm-summary-row"><span class="text-muted">Bahan bakar</span><strong>{{ $car->bahan_bakar }}</strong></div>
+              <div class="rm-summary-row"><span class="text-muted">Jumlah kursi</span><strong>{{ $car->jumlah_kursi }}</strong></div>
+              <div class="rm-summary-row"><span class="text-muted">Transmisi</span><strong>{{ ucfirst($car->transmisi) }}</strong></div>
+              <div class="rm-summary-row"><span class="text-muted">Deposit</span><strong>Rp{{ number_format((int) $rentalSettings['deposit'], 0, ',', '.') }}</strong></div>
+              <div class="rm-summary-row"><span class="text-muted">Denda keterlambatan</span><strong>Rp{{ number_format((int) $rentalSettings['late_fee_per_day'], 0, ',', '.') }}/hari</strong></div>
             </div>
-            <!-- Product actions-->
-            <div class="card-footer border-top-0 bg-transparent">
-              <div class="text-center">
-                <a
-                  class="btn d-flex align-items-center justify-content-center btn-primary mt-auto"
-                  href="{{ route('orders.create', $car) }}"
-                  style="column-gap: 0.4rem"
-                  >Booking Mobil</a>
-              </div>
-            </div>
+
+            @if($car->status === 'tersedia')
+              <a class="btn btn-primary w-100 btn-lg mt-4" href="{{ route('orders.create', $car) }}">
+                <i class="fas fa-calendar-check me-2" aria-hidden="true"></i>Booking Mobil
+              </a>
+              <p class="text-muted small text-center mt-2 mb-0">Konfirmasi admin setelah booking dibuat.</p>
+            @else
+              <button class="btn btn-secondary w-100 btn-lg mt-4" disabled>Sedang Tidak Tersedia</button>
+              <a class="btn btn-outline-primary w-100 mt-2" href="{{ route('homepage') }}">Lihat Mobil Lain</a>
+            @endif
           </div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 @endsection
