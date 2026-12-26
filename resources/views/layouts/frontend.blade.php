@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  @include('partials.pwa-head')
   <meta name="description" content="{{ $rentalSettings['name'] ?? 'Rental Mobil' }} — sewa mobil mudah, booking online, dan tracking GPS." />
   <title>@yield('title', $rentalSettings['name'] ?? 'Rental Mobil')</title>
   @vite(['resources/sass/app.scss', 'resources/js/app.js'])
@@ -130,6 +131,8 @@
     </div>
   </footer>
 
+  @include('partials.bottom-nav')
+  @include('partials.pwa-install')
     @stack('scripts')
 </body>
 </html>
