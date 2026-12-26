@@ -12,6 +12,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransCallbackController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PwaController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('homepage');
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa/icons/{name}', [PwaController::class, 'icon'])
+    ->where('name', '[A-Za-z0-9._-]+')
+    ->name('pwa.icon');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 Route::get('/health', function () {
     try {
         DB::connection()->getPdo();

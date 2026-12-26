@@ -121,3 +121,34 @@ Posisi simulasi ditandai `source: simulation` sehingga tidak tercampur dengan da
 - **Katalog publik:** filter status, transmisi, minimal kursi, dan urut harga; syarat sewa dan info kontak tampil dari pengaturan.
 - **Keamanan produksi:** security headers, `SESSION_SECURE_COOKIE` lewat `.env`, dan throttle percobaan login.
 - **Deployment:** lihat `DEPLOYMENT.md` (Docker dan manual Ubuntu/nginx/HTTPS, cron scheduler, backup, checklist go-live). Endpoint `GET /health` untuk pemeriksaan kesehatan.
+
+## Aplikasi HP (PWA)
+
+Aplikasi ini adalah Progressive Web App (PWA): bisa dipasang di layar utama HP seperti aplikasi, tampil layar penuh, punya navigasi bawah khusus HP, dan halaman katalog yang pernah dibuka tetap bisa dilihat saat koneksi putus. Tidak perlu Android Studio dan tidak perlu Play Store.
+
+Syarat utama: website harus online dengan **HTTPS** (misalnya `https://rental.cereaktive.online`). Di `localhost` PWA juga bisa diuji karena browser mengecualikan localhost dari syarat HTTPS.
+
+### Pasang di Android (Chrome)
+
+1. Buka alamat website rental di Chrome.
+2. Ketuk tombol **Pasang Aplikasi** yang muncul di bagian bawah layar, atau menu titik tiga Chrome lalu **Instal aplikasi** / **Tambahkan ke Layar utama**.
+3. Ikon aplikasi muncul di layar utama; buka dari ikon itu untuk tampilan layar penuh.
+
+### Pasang di iPhone (Safari)
+
+1. Buka alamat website rental di Safari (harus Safari, bukan browser lain).
+2. Ketuk tombol **Bagikan**, lalu **Tambahkan ke Layar Utama**, lalu **Tambah**.
+3. Ikon aplikasi muncul di layar utama.
+
+Banner tawaran pasang hanya muncul sekali; bila ditutup, pilihan itu diingat dan banner tidak mengganggu lagi.
+
+### Keamanan dan keterbatasan
+
+- Service worker hanya meng-cache aset statis dan halaman publik. Halaman admin, booking, pembayaran, notifikasi, login, halaman driver, dan API GPS **tidak pernah di-cache**, jadi data pribadi tidak basi dan tidak tersimpan di HP.
+- GPS driver dari browser berhenti bila aplikasi/browser ditutup; PWA tidak bisa tracking latar belakang. Untuk pantauan terus-menerus gunakan alat GPS tracker di mobil.
+- Notifikasi push di iPhone terbatas dan butuh iOS versi baru serta aplikasi terpasang di layar utama; notifikasi WhatsApp dan dalam aplikasi tetap jalan seperti biasa.
+- Booking dan pembayaran tetap membutuhkan koneksi internet.
+
+### Lanjut ke APK tanpa Android Studio
+
+Bila nanti perlu file APK atau masuk Play Store, PWA ini bisa dibungkus menjadi aplikasi Android memakai TWA (Trusted Web Activity) atau Capacitor, dan proses build-nya dijalankan di cloud, misalnya GitHub Actions, sehingga laptop tidak perlu menjalankan Android Studio. Syaratnya website sudah online HTTPS dan `/.well-known/assetlinks.json` diisi sidik jari sertifikat penandatangan APK.

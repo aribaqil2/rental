@@ -337,3 +337,56 @@ a:hover { color: var(--rm-primary-dark); }
   display: flex; align-items: center; justify-content: center;
 }
 .rm-map-pin::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+
+/* ===== PWA: navigasi bawah, banner pasang, halaman offline ===== */
+.rm-bottom-nav { display: none; }
+.rm-pwa-banner {
+  position: fixed; left: 12px; right: 12px; z-index: 1080;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 12px;
+  background: #0e2a47; color: #fff; border-radius: 14px;
+  padding: 12px 14px; box-shadow: 0 12px 32px rgba(14, 42, 71, .35);
+}
+.rm-pwa-banner[hidden] { display: none; }
+.rm-pwa-banner-icon {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px;
+  background: #1464d2; display: grid; place-items: center; font-size: 1.15rem;
+}
+.rm-pwa-banner-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; font-size: .88rem; }
+.rm-pwa-banner-text span { opacity: .85; }
+.rm-pwa-banner-close {
+  flex: 0 0 auto; background: transparent; border: 0; color: #fff;
+  font-size: 1.4rem; line-height: 1; padding: 8px; cursor: pointer;
+}
+.rm-offline {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; gap: 12px; padding: 24px;
+  background: #0e2a47; color: #fff;
+}
+.rm-offline-icon { font-size: 3rem; color: #f5a623; }
+.rm-offline p { max-width: 420px; opacity: .9; }
+
+@media (max-width: 767.98px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .rm-bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1070;
+    display: flex; background: #fff; border-top: 1px solid #e3e9f2;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -6px 20px rgba(14, 42, 71, .08);
+  }
+  .rm-bottom-nav a {
+    position: relative; flex: 1 1 0; min-height: 56px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; color: #5b6b7f; text-decoration: none; font-size: .72rem; font-weight: 600;
+  }
+  .rm-bottom-nav a i { font-size: 1.15rem; }
+  .rm-bottom-nav a.active { color: #1464d2; }
+  .rm-bottom-nav-badge {
+    position: absolute; top: 6px; right: calc(50% - 20px);
+    background: #d92d20; color: #fff; border-radius: 999px;
+    font-size: .65rem; line-height: 1; padding: 3px 6px;
+  }
+}
+@media (min-width: 768px) {
+  .rm-pwa-banner { left: auto; right: 24px; bottom: 24px; max-width: 420px; }
+}
